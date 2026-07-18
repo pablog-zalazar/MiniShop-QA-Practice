@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compra Confirmada - MiniShop QA Practice</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" id="nav-logo" data-qa="nav-logo">🛍️ MiniShop QA</a>
+            <nav class="nav-menu" id="nav-menu" data-qa="nav-menu">
+                <!-- Dinámico -->
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="confirmation-container" data-qa="confirmation-container">
+            <div class="success-checkmark" data-qa="success-checkmark">✓</div>
+            <h2 id="confirmation-title" data-qa="confirmation-title">¡Gracias por tu compra!</h2>
+            <p>Tu pedido ha sido procesado de manera simulada exitosamente.</p>
+
+            <div class="order-box" data-qa="order-box">
+                <h3>Detalles de la Orden</h3>
+                <p><strong>Número de Pedido:</strong> <span id="order-number" data-qa="order-number">#000000</span></p>
+                <p><strong>Comprador:</strong> <span id="order-customer" data-qa="order-customer">Nombre</span></p>
+                <p><strong>Dirección:</strong> <span id="order-address" data-qa="order-address">Dirección</span></p>
+                <p><strong>Ciudad:</strong> <span id="order-city" data-qa="order-city">Ciudad</span></p>
+                <p><strong>Teléfono:</strong> <span id="order-phone" data-qa="order-phone">Teléfono</span></p>
+                <hr>
+                <h4>Items Comprados:</h4>
+                <div id="order-items-list" data-qa="order-items-list">
+                    <!-- Detalle final de items -->
+                </div>
+                <div class="summary-line total" style="margin-top: 15px;">
+                    <span>Total Abonado:</span>
+                    <span id="order-total" data-qa="order-total">$0.00</span>
+                </div>
+            </div>
+
+            <a href="index.html" class="btn btn-primary" id="btn-back-to-home" data-qa="btn-back-to-home">Volver a la Tienda</a>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Lógica autocontenida de confirmación para evitar dependencias cruzadas
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSharedNavbar();
+            const lastOrder = StorageManager.get('lastOrder');
+            const currentUser = StorageManager.getCurrentUser();
+
+            if (!lastOrder) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('order-number').textContent = `#${lastOrder.orderNumber}`;
+            document.getElementById('order-customer').textContent = currentUser ? currentUser.name : 'Invitado';
+            document.getElementById('order-address').textContent = lastOrder.address;
+            document.getElementById('order-city').textContent = lastOrder.city;
+            document.getElementById('order-phone').textContent = lastOrder.phone;
+            document.getElementById('order-total').textContent = `$${lastOrder.total.toLocaleString('es-AR')}`;
+
+            const itemsContainer = document.getElementById('order-items-list');
+            itemsContainer.innerHTML = lastOrder.items.map(item => `
+                <div class="order-item-row" style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.95rem; color: #555;">
+                    <span>${item.name} (x${item.qty})</span>
+                    <span>$${(item.price * item.qty).toLocaleString('es-AR')}</span>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+
+</html>

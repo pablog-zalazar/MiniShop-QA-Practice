@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniShop QA Practice - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" id="nav-logo" data-qa="nav-logo">🛍️ MiniShop QA</a>
+            <nav class="nav-menu" id="nav-menu" data-qa="nav-menu">
+                <!-- Se renderiza dinámicamente desde JS -->
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Bienvenido a MiniShop QA Practice</h1>
+            <p>La plataforma ideal para practicar testing manual y automatización con Playwright.</p>
+        </section>
+
+        <section class="products-section">
+            <h2>Nuestros Productos</h2>
+            <div class="products-grid" id="products-grid" data-qa="products-grid">
+                <!-- Productos renderizados por JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ... tu contenedor de productos existente ...
+    <main class="container">
+        <h2>Productos Destacados</h2>
+        <div class="products-grid" id="featured-products-grid"></div>
+    </main> -->
+
+    <!-- NUEVO: Modal de Detalle de Producto -->
+    <div id="product-detail-modal" class="modal hidden" data-qa="product-detail-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+        <div class="modal-content" style="background: var(--surface); padding: 2rem; border-radius: 0.5rem; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: var(--shadow-lg);">
+            <button id="close-modal-btn" data-qa="close-modal-btn" style="position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+
+            <div id="modal-product-body">
+                <!-- Se inyecta dinámicamente desde app.js -->
+            </div>
+
+            <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);">
+
+            <!-- Sección de Comentarios -->
+            <h3>Comentarios de la Comunidad</h3>
+            <div id="comments-list" data-qa="comments-list" style="margin-bottom: 1.5rem; max-height: 200px; overflow-y: auto; display:flex; flex-direction:column; gap: 0.75rem;"></div>
+
+            <form id="comment-form" data-qa="comment-form">
+                <div class="form-group" style="margin-bottom: 0.5rem;">
+                    <textarea id="comment-textarea" data-qa="comment-textarea" required placeholder="Dejá tu reseña sobre el producto..." rows="3" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.25rem; resize: none;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-block" data-qa="btn-submit-comment">Publicar Comentario</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
+
+<!-- Scripts -->
+<script src="js/storage.js"></script>
+<script src="js/products.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+
+</html>

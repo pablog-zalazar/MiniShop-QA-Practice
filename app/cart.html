@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - MiniShop QA Practice</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" id="nav-logo" data-qa="nav-logo">🛍️ MiniShop QA</a>
+            <nav class="nav-menu" id="nav-menu" data-qa="nav-menu">
+                <!-- Dinámico -->
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>Tu Carrito de Compras</h2>
+
+        <div class="cart-layout">
+            <!-- Tabla de productos del carrito -->
+            <div class="cart-items-container">
+                <table class="cart-table" id="cart-table" data-qa="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-items-body" data-qa="cart-items-body">
+                        <!-- Items del carrito -->
+                    </tbody>
+                </table>
+                <div id="empty-cart-message" class="empty-message hidden" data-qa="empty-cart-message">
+                    El carrito está vacío. <a href="index.html">Ver productos</a>
+                </div>
+            </div>
+
+            <!-- Resumen del Carrito -->
+            <div class="summary-card hidden" id="cart-summary">
+                <h3>Resumen del Pedido</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0</span>
+                </div>
+                <!-- NUEVA FILA: Descuento del Cupón -->
+                <div class="summary-row hidden" id="row-discount">
+                    <span>Descuento</span>
+                    <span id="cart-discount" class="discount-row">-$0</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Total</span>
+                    <span id="cart-total">$0</span>
+                </div>
+
+                <!-- NUEVA SECCIÓN: Aplicar Cupón de Descuento -->
+                <div class="coupon-section">
+                    <label for="coupon-input" style="font-size: 0.85rem; font-weight: bold; display:block; margin-bottom:0.25rem;">¿Tenés un cupón de descuento?</label>
+                    <div class="coupon-input-group">
+                        <input type="text" id="coupon-input" data-qa="coupon-input" placeholder="Ingresá tu cupón" style="padding: 0.5rem; flex-grow: 1; border: 1px solid var(--border); border-radius: 0.25rem;">
+                        <button class="btn btn-secondary" id="btn-apply-coupon" data-qa="btn-apply-coupon" style="padding: 0.5rem 1rem;">Aplicar</button>
+                    </div>
+
+                    <!-- Machete de cupones discreto para el Tester -->
+                    <div class="qa-coupon-hints" data-qa="qa-coupon-hints">
+                        <strong>[QA data - Cupones disponibles]:</strong>
+                        <ul>
+                            <li><span style="color:#2b8a3e">DESCUENTO10</span> -> 10% OFF (Válido)</li>
+                            <li><span style="color:#c92a2a">CUPONFALSO</span> -> Inválido / No existe</li>
+                            <li><span style="color:#e67e22">VENCIDO2025</span> -> Expirado (Vencido)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="btn-go-to-checkout" data-qa="btn-go-to-checkout" style="margin-top: 1rem;">Proceder al Checkout</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+
+</html>
