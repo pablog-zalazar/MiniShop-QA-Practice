@@ -1,25 +1,41 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
+import playwright from "eslint-plugin-playwright";
 
-// Apply TypeScript project parserOptions only to TS files to avoid including this JS config file
 export default [
-    js.configs.recommended,
-    ...tseslint.configs.recommendedTypeChecked,
     {
-        // Global rules (non-type-checked)
-        rules: {
-            "@typescript-eslint/no-floating-promises": "error", // evita olvidarte un await. Muy recomendable.
-            "@typescript-eslint/no-unused-vars": "warn", // te avisa si declaraste una variable y nunca la usaste.
-            "no-console": "warn" // opcional, pero ayuda a evitar dejar console.log() olvidados.
-        },
+        ignores: [
+            "node_modules",
+            "playwright-report",
+            "test-results",
+            "eslint.config.mjs",
+        ],
     },
-    // Only apply project-level parserOptions to TypeScript source files
+
+    js.configs.recommended,
+
+    ...tseslint.configs.recommended,
+
     {
-        files: ["**/*.{ts,tsx}"],
+        files: ["**/*.ts"],
         languageOptions: {
             parserOptions: {
                 project: "./tsconfig.json",
             },
+        },
+        rules: {
+            "@typescript-eslint/no-floating-promises": "error",
+            //"@typescript-eslint/no-unused-vars": "warn",
+        },
+    },
+
+    {
+        files: ["tests/**/*.ts"],
+        plugins: {
+            playwright,
+        },
+        rules: {
+            ...playwright.configs.recommended.rules,
         },
     },
 ];

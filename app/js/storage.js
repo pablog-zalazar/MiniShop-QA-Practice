@@ -149,6 +149,7 @@ function renderSharedNavbar() {
 
     const defaultEmail = "tester@qa.com";
     const blockedEmail = "blocked_tester@qa.com";
+    const lockEmail = "locktester@qa.com";
 
     // 1. Inyectamos el usuario normal si no existe
     if (!users.find(u => u.email === defaultEmail)) {
@@ -163,7 +164,20 @@ function renderSharedNavbar() {
         console.log("🟢 Usuario por defecto inyectado: tester@qa.com / Password123");
     }
 
-    // 2. Inyectamos el usuario bloqueado por defecto si no existe
+    // 2. Inyectamos el usuario normal para probar bloquearlo
+    if (!users.find(u => u.email === lockEmail)) {
+        users.push({
+            name: "QA Lock Tester",
+            email: lockEmail,
+            password: "Password123",
+            failedAttempts: 0,
+            isBlocked: false
+        });
+        cambiosRealizados = true;
+        console.log("🟢 Usuario por defecto inyectado: tester@qa.com / Password123");
+    }
+
+    // 3. Inyectamos el usuario bloqueado por defecto si no existe
     if (!users.find(u => u.email === blockedEmail)) {
         users.push({
             name: "QA Blocked Tester",

@@ -15,7 +15,7 @@
         "ignoreDeprecations": "6.0",
         "paths": {
             "@pages/*": [
-                "pages/*"
+                "tests/pages/*"
             ]
         },
         "types": [
@@ -24,7 +24,7 @@
     },
     "include": [
         "tests/**/*.ts",
-        "pages/**/*.ts",
+        "tests/pages/**/*.ts",
         "playwright.config.ts"
     ]
 }
