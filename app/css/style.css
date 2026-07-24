@@ -551,9 +551,6 @@ hr {
     }
 }
 
-/* ==========================================
-   SECCIÓN DE CUPONES (NUEVO)
-   ========================================== */
 .coupon-section {
     margin-top: 1.5rem;
     padding-top: 1.5rem;
@@ -587,9 +584,6 @@ hr {
     font-weight: bold;
 }
 
-/* ==========================================
-   ESTADOS DE AGOTADO / SIN STOCK (NUEVO)
-   ========================================== */
 .product-card.out-of-stock {
     opacity: 0.6;
     border: 1px solid #dee2e6;
@@ -612,4 +606,13 @@ hr {
     color: var(--danger);
     font-weight: bold;
     font-size: 0.85rem;
+}
+
+button[type="submit"]:disabled {
+    background-color: #9ca3af;
+    /* Gris neutro */
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+    /* Desactiva animaciones de click si las tuviera */
 }

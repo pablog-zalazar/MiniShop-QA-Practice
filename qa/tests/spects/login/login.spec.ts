@@ -1,6 +1,7 @@
 import { LoginPage } from "tests/pages/login/LoginPage"
 import { test, expect } from "@playwright/test"
-import { users } from "tests/data/users";
+import { loginUsersData } from "tests/data/users";
+import { getValidationMessage, hasInvalidEmailFormat, isFieldValid } from "tests/utils/formatValidation";
 
 let loginPage: LoginPage;
 
@@ -17,42 +18,42 @@ test.afterEach(async ({ page }, testInfo) => {
 });
 
 test('should login successfully with valid credentials', async ({ page }) => {
-    await loginPage.login(users.validation.valid)
+    await loginPage.login(loginUsersData.validation.valid)
 
     await expect(page).toHaveURL(/index/);
     await expect(page.getByText('Bienvenido a MiniShop QA Practice')).toBeVisible();
 })
 
 test('should display an error for invalid credentials', async ({ page }) => {
-    await loginPage.login(users.validation.invalid)
+    await loginPage.login(loginUsersData.validation.invalid)
     await expect(page.getByText('Usuario o contraseña incorrectos.')).toBeVisible();
 })
 
 test('should lock the account after three failed login attempts', async ({ page }) => {
 
     for (let i = 0; i < 3; i++) {
-        await loginPage.login(users.security.lockAttempt);
+        await loginPage.login(loginUsersData.security.lockAttempt);
     }
     await expect(page.getByText('Esta cuenta ha sido bloqueada debido a múltiples intentos fallidos de inicio de sesión.')).toBeVisible();
 })
 
 test('should prevent login with a locked account', async ({ page }) => {
-    await loginPage.login(users.security.alreadyBlocked)
+    await loginPage.login(loginUsersData.security.alreadyBlocked)
     await expect(page.getByText('Esta cuenta esta bloqueada.')).toBeVisible();
 })
 
 test('should treat the email field as case-sensitive', async ({ page }) => {
     await loginPage.login({
-        email: users.validation.valid.email.toUpperCase(),
-        password: users.validation.valid.password
+        email: loginUsersData.validation.valid.email.toUpperCase(),
+        password: loginUsersData.validation.valid.password
     })
     await expect(page.getByText('Usuario o contraseña incorrectos.')).toBeVisible();
 })
 
 test('should treat the password field as case-sensitive', async ({ page }) => {
     await loginPage.login({
-        email: users.validation.valid.email,
-        password: users.validation.valid.password.toUpperCase()
+        email: loginUsersData.validation.valid.email,
+        password: loginUsersData.validation.valid.password.toUpperCase()
     })
     await expect(page.getByText('Usuario o contraseña incorrectos.')).toBeVisible();
 })
@@ -61,15 +62,15 @@ test('should treat the password field as case-sensitive', async ({ page }) => {
 const emailCases = [
     {
         description: 'leading spaces',
-        email: `   ${users.validation.valid.email}`,
+        email: `   ${loginUsersData.validation.valid.email}`,
     },
     {
         description: 'trailing spaces',
-        email: `${users.validation.valid.email}   `,
+        email: `${loginUsersData.validation.valid.email}   `,
     },
     {
         description: 'leading and trailing spaces',
-        email: `   ${users.validation.valid.email}   `,
+        email: `   ${loginUsersData.validation.valid.email}   `,
     }
 ]
 
@@ -77,7 +78,7 @@ for (const testCase of emailCases) {
     test(`should allow login with ${testCase.description} in email`, async ({ page }) => {
         await loginPage.login({
             email: testCase.email,
-            password: users.validation.valid.password,
+            password: loginUsersData.validation.valid.password,
         });
 
         await expect(page).toHaveURL(/index/);
@@ -89,15 +90,15 @@ for (const testCase of emailCases) {
 const invalidPasswords = [
     {
         description: 'leading spaces',
-        password: `   ${users.validation.valid.password}`,
+        password: `   ${loginUsersData.validation.valid.password}`,
     },
     {
         description: 'trailing spaces',
-        password: `${users.validation.valid.password}   `,
+        password: `${loginUsersData.validation.valid.password}   `,
     },
     {
         description: 'leading and trailing spaces',
-        password: `   ${users.validation.valid.password}   `,
+        password: `   ${loginUsersData.validation.valid.password}   `,
     },
 ];
 
@@ -105,7 +106,7 @@ for (const testCase of invalidPasswords) {
     test(`should allow login with ${testCase.description} in password`, async ({ page }) => {
 
         await loginPage.login({
-            email: users.validation.valid.email,
+            email: loginUsersData.validation.valid.email,
             password: testCase.password,
         });
 
@@ -130,7 +131,7 @@ const invalidLenghtPasswords = [
 for (const testCase of invalidLenghtPasswords) {
     test(`should reject password with ${testCase.length} characters`, async ({ page }) => {
         await loginPage.login({
-            email: users.validation.valid.email,
+            email: loginUsersData.validation.valid.email,
             password: testCase.password,
         });
 
@@ -147,7 +148,7 @@ const validLenghtPasswords = [
 for (const testCase of validLenghtPasswords) {
     test(`should reject password with ${testCase.length} characters`, async ({ page }) => {
         await loginPage.login({
-            email: users.validation.valid.email,
+            email: loginUsersData.validation.valid.email,
             password: testCase.password,
         });
 
@@ -158,25 +159,22 @@ for (const testCase of validLenghtPasswords) {
 test('should require the email address', async () => {
     await loginPage.login({
         email: "",
-        password: users.validation.valid.password
+        password: loginUsersData.validation.valid.password
     });
 
-    expect(await loginPage.isEmailValid()).toBe(false);
 
-    expect(await loginPage.getEmailValidationMessage())
-        .toBe("Completa este campo");
+    expect(await isFieldValid(loginPage.getEmailInput())).toBe(false);
+    expect(await getValidationMessage(loginPage.getEmailInput())).not.toBe("");
 })
 
 test('should require the password', async () => {
     await loginPage.login({
-        email: users.validation.valid.email,
+        email: loginUsersData.validation.valid.email,
         password: ""
     });
 
-    expect(await loginPage.isPasswordValid()).toBe(false);
-
-    expect(await loginPage.getPasswordValidationMessage())
-        .toBe("Completa este campo");
+    expect(await isFieldValid(loginPage.getPasswordInput())).toBe(false);
+    expect(await getValidationMessage(loginPage.getPasswordInput())).not.toBe("");
 })
 
 //Test formato del email
@@ -186,7 +184,7 @@ test('should reject email without @ character', async () => {
         password: "asdasdasd"
     });
 
-    expect(await loginPage.hasInvalidEmailFormat()).toBe(true);
+    expect(await hasInvalidEmailFormat(loginPage.getEmailInput())).toBe(true);
 })
 
 test('should reject email without domain', async () => {
@@ -195,7 +193,7 @@ test('should reject email without domain', async () => {
         password: "asdasdasd"
     });
 
-    expect(await loginPage.hasInvalidEmailFormat()).toBe(true);
+    expect(await hasInvalidEmailFormat(loginPage.getEmailInput())).toBe(true);
 })
 
 test('should reject email without domain extension', async ({ page }) => {

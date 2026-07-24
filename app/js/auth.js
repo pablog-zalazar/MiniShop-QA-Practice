@@ -13,7 +13,29 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmPassword = document.getElementById('register-confirm-password').value;
             const errorBox = document.getElementById('register-error-message');
 
+            const submitBtn = registerForm.querySelector('button[type="submit"]');
+
             errorBox.classList.add('hidden');
+
+            // VALIDACIÓN: Formato del nombre
+            if (name.trim() === "") {
+                errorBox.textContent = "El nombre no puede estar vacío.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const onlyTextRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+            if (!onlyTextRegex.test(name)) {
+                errorBox.textContent = "El nombre no puede contener valores numéricos ni caracteres especiales.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (name.length > 50) {
+                errorBox.textContent = "El nombre no puede tener más de 50 caracteres.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
 
             // VALIDACIÓN: Formato de Email 
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,6 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 errorBox.textContent = "El correo ingresado ya se encuentra registrado.";
                 errorBox.classList.remove('hidden');
                 return;
+            }
+
+            if (submitBtn) {
+                submitBtn.textContent = "Registrando usuario..."
+                setTimeout(() => {
+                    submitBtn.disabled = true;
+                }, 1);
             }
 
             // Registrar usuario si todo pasa

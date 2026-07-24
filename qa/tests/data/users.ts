@@ -1,4 +1,6 @@
-export const users = {
+import { registerUser } from "tests/types/user";
+
+export const loginUsersData = {
     validation: {
         valid: {
             email: "tester@qa.com",
@@ -21,5 +23,13 @@ export const users = {
             password: "Password123"
         }
     },
-
 };
+
+export const registerUserData = {
+    valid: {
+        name: "Juan Perez",
+        email: "juanp10@gmail.com",
+        password: "juanpepe10",
+        confirmPassword: "juanpepe10"
+    }
+} satisfies { valid: registerUser };
