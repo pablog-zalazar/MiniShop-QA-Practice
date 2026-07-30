@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
     const forgotPasswordForm = document.getElementById('forgot-password-form');
+    const confirmOrder = document.getElementById('btn-place-order')
 
     // REGISTRO
     if (registerForm) {
@@ -140,8 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 errorBox.classList.remove('hidden');
                 return;
             }
-
-
 
             // 3. Validamos la contraseña
             if (user.password === password) {

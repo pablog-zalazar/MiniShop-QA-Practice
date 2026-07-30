@@ -26,19 +26,22 @@
 
             <div class="order-box" data-qa="order-box">
                 <h3>Detalles de la Orden</h3>
-                <p><strong>Número de Pedido:</strong> <span id="order-number" data-qa="order-number">#000000</span></p>
-                <p><strong>Comprador:</strong> <span id="order-customer" data-qa="order-customer">Nombre</span></p>
-                <p><strong>Dirección:</strong> <span id="order-address" data-qa="order-address">Dirección</span></p>
-                <p><strong>Ciudad:</strong> <span id="order-city" data-qa="order-city">Ciudad</span></p>
-                <p><strong>Teléfono:</strong> <span id="order-phone" data-qa="order-phone">Teléfono</span></p>
+                <p><strong>Número de Pedido:</strong> <span id="conf-order-id" data-qa="conf-order-id">#000000</span></p>
+                <p><strong>Comprador:</strong> <span id="conf-customer" data-qa="conf-customer">Nombre</span></p>
+                <p><strong>Dirección:</strong> <span id="conf-address" data-qa="conf-address">Dirección</span></p>
+                <p><strong>Ciudad:</strong> <span id="conf-city" data-qa="conf-city">Ciudad</span></p>
+                <p><strong>Teléfono:</strong> <span id="conf-phone" data-qa="conf-phone">Teléfono</span></p>
+
                 <hr>
+
                 <h4>Items Comprados:</h4>
-                <div id="order-items-list" data-qa="order-items-list">
-                    <!-- Detalle final de items -->
+                <div id="conf-items-list" data-qa="conf-items-list">
+                    <!-- Se insertan dinámicamente -->
                 </div>
-                <div class="summary-line total" style="margin-top: 15px;">
-                    <span>Total Abonado:</span>
-                    <span id="order-total" data-qa="order-total">$0.00</span>
+
+                <div class="summary-line total">
+                    <strong>Total Abonado:</strong>
+                    <span id="conf-total" data-qa="conf-total">$0.00</span>
                 </div>
             </div>
 
@@ -47,35 +50,46 @@
     </main>
 
     <script src="js/storage.js"></script>
-    <script src="js/auth.js"></script>
-    <script>
+    <script src="js/confirmation.js"></script>
+    <!-- <script>
         // Lógica autocontenida de confirmación para evitar dependencias cruzadas
         document.addEventListener('DOMContentLoaded', () => {
-            renderSharedNavbar();
-            const lastOrder = StorageManager.get('lastOrder');
-            const currentUser = StorageManager.getCurrentUser();
+            // Leemos la orden guardada desde el checkout
+            const lastOrder = JSON.parse(localStorage.getItem('lastOrder'));
 
+            // 🚨 SOLO redirige al index si REALMENTE no hay ninguna orden previa
             if (!lastOrder) {
+                console.warn("No se encontró ningún pedido reciente. Redirigiendo al home...");
                 window.location.href = 'index.html';
                 return;
             }
 
-            document.getElementById('order-number').textContent = `#${lastOrder.orderNumber}`;
-            document.getElementById('order-customer').textContent = currentUser ? currentUser.name : 'Invitado';
-            document.getElementById('order-address').textContent = lastOrder.address;
-            document.getElementById('order-city').textContent = lastOrder.city;
-            document.getElementById('order-phone').textContent = lastOrder.phone;
-            document.getElementById('order-total').textContent = `$${lastOrder.total.toLocaleString('es-AR')}`;
-
-            const itemsContainer = document.getElementById('order-items-list');
-            itemsContainer.innerHTML = lastOrder.items.map(item => `
-                <div class="order-item-row" style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.95rem; color: #555;">
-                    <span>${item.name} (x${item.qty})</span>
-                    <span>$${(item.price * item.qty).toLocaleString('es-AR')}</span>
-                </div>
-            `).join('');
+            // Si la orden existe, renderizamos los datos en pantalla
+            renderOrderDetails(lastOrder);
         });
-    </script>
+
+        function renderOrderDetails(order) {
+            const orderNumberEl = document.getElementById('order-number');
+            const addressEl = document.getElementById('order-address');
+            const cityEl = document.getElementById('order-city');
+            const phoneEl = document.getElementById('order-phone');
+            const total = document.getElementById('order-total')
+            let totalAmount = 0
+
+            
+            for (let i = 0; i < lastOrder.items.lenght; i++) {
+                console.log("asd")
+                totalAmount += lastOrder.items[i].price
+                console.log(lastOrder.items[i].price)
+            }
+
+            if (orderNumberEl) orderNumberEl.textContent = order.id;
+            if (addressEl) addressEl.textContent = order.shipping.address;
+            if (cityEl) cityEl.textContent = order.shipping.city;
+            if (phoneEl) phoneEl.textContent = order.shipping.phone;
+            if (total) total.textContent = totalAmount
+        }
+    </script> -->
 </body>
 
 </html>

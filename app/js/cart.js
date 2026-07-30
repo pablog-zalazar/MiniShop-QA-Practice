@@ -1,66 +1,72 @@
-// Variables globales para mantener el estado del cupón aplicado en la sesión actual
-let appliedDiscountPercent = 0;
-let activeCouponCode = '';
-
 document.addEventListener('DOMContentLoaded', () => {
     renderSharedNavbar();
     renderCart();
 
     const btnClear = document.getElementById('btn-clear-cart');
-    const btnCheckout = document.getElementById('btn-go-to-checkout'); // Este es tu botón de finalizar/checkout
+    const btnCheckout = document.getElementById('btn-go-to-checkout');
     const btnApplyCoupon = document.getElementById('btn-apply-coupon');
 
+    // BOTÓN: Vaciar Carrito
     if (btnClear) {
         btnClear.addEventListener('click', () => {
             StorageManager.clearCart();
-            appliedDiscountPercent = 0;
-            activeCouponCode = '';
+            // Borramos también el cupón activo en localStorage
+            localStorage.removeItem('appliedCoupon');
+
             renderCart();
             renderSharedNavbar();
             showToast('Carrito vaciado con éxito.', 'info');
         });
     }
 
+    // BOTÓN: Aplicar Cupón
     if (btnApplyCoupon) {
         btnApplyCoupon.addEventListener('click', () => {
             const couponInput = document.getElementById('coupon-input');
-            const code = couponInput.value.trim().toUpperCase();
+            const code = couponInput ? couponInput.value.trim().toUpperCase() : '';
 
             if (!code) {
                 showToast('Por favor, ingresá un código de cupón.', 'warning');
                 return;
             }
 
-            if (code === activeCouponCode) {
+            // Obtenemos el cupón que ya pueda estar aplicado en localStorage
+            const currentCoupon = JSON.parse(localStorage.getItem('appliedCoupon')) || null;
+
+            if (currentCoupon && currentCoupon.code === code) {
                 showToast(`El cupón ${code} ya se encuentra aplicado en este carrito.`, 'warning');
                 return;
             }
 
             if (code === 'DESCUENTO10') {
-                appliedDiscountPercent = 10;
-                activeCouponCode = 'DESCUENTO10';
+                const couponData = {
+                    code: 'DESCUENTO10',
+                    discountPercent: 10
+                };
+                // Persistimos el cupón en localStorage
+                localStorage.setItem('appliedCoupon', JSON.stringify(couponData));
+
                 showToast('¡Cupón DESCUENTO10 aplicado! Se descontará el 10%.', 'success');
                 renderCart();
             } else if (code === 'VENCIDO2025') {
-                appliedDiscountPercent = 0;
-                activeCouponCode = '';
+                localStorage.removeItem('appliedCoupon');
                 showToast('El cupón ingresado ya ha vencido.', 'danger');
                 renderCart();
             } else {
-                appliedDiscountPercent = 0;
-                activeCouponCode = '';
+                localStorage.removeItem('appliedCoupon');
                 showToast('El cupón ingresado no existe o no es válido.', 'danger');
                 renderCart();
             }
         });
     }
 
+    // BOTÓN: Ir al Checkout
     if (btnCheckout) {
         btnCheckout.addEventListener('click', () => {
             const user = StorageManager.getCurrentUser();
             const cart = StorageManager.getCart();
 
-            if (cart.length === 0) {
+            if (!cart || cart.length === 0) {
                 showToast('Tu carrito está vacío.', 'warning');
                 return;
             }
@@ -71,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Redirige directo a la pantalla de pago sin tocar el stock ni el carrito todavía
+            // Redirige directo a la pantalla de pago (el cupón ya está seguro en localStorage)
             window.location.href = 'checkout.html';
         });
     }
@@ -92,7 +98,7 @@ function renderCart() {
 
     const cart = StorageManager.getCart();
 
-    if (cart.length === 0) {
+    if (!cart || cart.length === 0) {
         cartTable.classList.add('hidden');
         summaryCard.classList.add('hidden');
         emptyMsg.classList.remove('hidden');
@@ -106,7 +112,9 @@ function renderCart() {
     let subtotalAccumulator = 0;
 
     itemsBody.innerHTML = cart.map(item => {
-        const itemSubtotal = item.price * item.qty;
+        // Leemos la cantidad soportando tanto 'qty' como 'quantity'
+        const quantity = item.qty || item.quantity || 1;
+        const itemSubtotal = item.price * quantity;
         subtotalAccumulator += itemSubtotal;
 
         return `
@@ -116,7 +124,7 @@ function renderCart() {
                 <td>
                     <div class="qty-control">
                         <button class="qty-btn" id="qty-dec-${item.id}" data-qa="qty-dec-${item.id}" onclick="updateQty(${item.id}, -1)">-</button>
-                        <span id="qty-val-${item.id}" data-qa="qty-val-${item.id}">${item.qty}</span>
+                        <span id="qty-val-${item.id}" data-qa="qty-val-${item.id}">${quantity}</span>
                         <button class="qty-btn" id="qty-inc-${item.id}" data-qa="qty-inc-${item.id}" onclick="updateQty(${item.id}, 1)">+</button>
                     </div>
                 </td>
@@ -130,16 +138,19 @@ function renderCart() {
 
     subtotalText.textContent = `$${subtotalAccumulator.toLocaleString('es-AR')}`;
 
-    if (appliedDiscountPercent > 0) {
-        const discountAmount = subtotalAccumulator * (appliedDiscountPercent / 100);
+    // Leemos el cupón persistido en localStorage
+    const activeCoupon = JSON.parse(localStorage.getItem('appliedCoupon')) || null;
+
+    if (activeCoupon && activeCoupon.discountPercent > 0) {
+        const discountAmount = subtotalAccumulator * (activeCoupon.discountPercent / 100);
         const totalWithDiscount = subtotalAccumulator - discountAmount;
 
-        discountText.textContent = `-$${discountAmount.toLocaleString('es-AR')}`;
-        rowDiscount.classList.remove('hidden');
-        totalText.textContent = `$${totalWithDiscount.toLocaleString('es-AR')}`;
+        if (discountText) discountText.textContent = `-$${discountAmount.toLocaleString('es-AR')}`;
+        if (rowDiscount) rowDiscount.classList.remove('hidden');
+        if (totalText) totalText.textContent = `$${totalWithDiscount.toLocaleString('es-AR')}`;
     } else {
-        rowDiscount.classList.add('hidden');
-        totalText.textContent = `$${subtotalAccumulator.toLocaleString('es-AR')}`;
+        if (rowDiscount) rowDiscount.classList.add('hidden');
+        if (totalText) totalText.textContent = `$${subtotalAccumulator.toLocaleString('es-AR')}`;
     }
 }
 
@@ -149,18 +160,31 @@ window.updateQty = function (id, offset) {
 
     if (itemIdx > -1) {
         const productRef = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.find(p => p.id === id) : null;
+        let currentQty = cart[itemIdx].qty || cart[itemIdx].quantity || 1;
 
-        if (offset > 0 && productRef && cart[itemIdx].qty + offset > productRef.stock) {
+        if (offset > 0 && productRef && currentQty + offset > productRef.stock) {
             showToast(`No puedes agregar más unidades. El stock total es de ${productRef.stock} u.`, 'warning');
             return;
         }
 
-        cart[itemIdx].qty += offset;
-        if (cart[itemIdx].qty <= 0) {
+        currentQty += offset;
+
+        // Mantenemos sincronizadas ambas propiedades por compatibilidad
+        cart[itemIdx].qty = currentQty;
+        cart[itemIdx].quantity = currentQty;
+
+        if (currentQty <= 0) {
             cart = cart.filter(i => i.id !== id);
             showToast('Producto eliminado del carrito.', 'info');
         }
+
         StorageManager.saveCart(cart);
+
+        // Si el carrito queda totalmente vacío al restar, limpiamos el cupón
+        if (cart.length === 0) {
+            localStorage.removeItem('appliedCoupon');
+        }
+
         renderCart();
         renderSharedNavbar();
     }
@@ -170,6 +194,11 @@ window.removeCartItem = function (id) {
     let cart = StorageManager.getCart();
     cart = cart.filter(i => i.id !== id);
     StorageManager.saveCart(cart);
+
+    if (cart.length === 0) {
+        localStorage.removeItem('appliedCoupon');
+    }
+
     renderCart();
     renderSharedNavbar();
     showToast('Producto eliminado del carrito.', 'info');

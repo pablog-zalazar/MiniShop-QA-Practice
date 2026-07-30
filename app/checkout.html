@@ -25,19 +25,25 @@
             <!-- Formulario de envío -->
             <div class="checkout-form-container">
                 <h3>Datos de Envío</h3>
-                <form id="checkout-form" data-qa="checkout-form">
+                <form id="checkout-form" data-qa="checkout-form" novalidate>
                     <div class="form-group">
                         <label for="checkout-address">Dirección de Entrega</label>
                         <input type="text" id="checkout-address" data-qa="checkout-address-input" required placeholder="Av. Siempreviva 742">
+                        <div id="address-error-message" class="error-msg hidden" data-qa="address-error-message"></div>
                     </div>
+
                     <div class="form-group">
                         <label for="checkout-city">Ciudad</label>
                         <input type="text" id="checkout-city" data-qa="checkout-city-input" required placeholder="Springfield">
+                        <div id="city-error-message" class="error-msg hidden" data-qa="city-error-message"></div>
                     </div>
+
                     <div class="form-group">
                         <label for="checkout-phone">Teléfono de Contacto</label>
                         <input type="tel" id="checkout-phone" data-qa="checkout-phone-input" required placeholder="1123456789">
+                        <div id="phone-error-message" class="error-msg hidden" data-qa="phone-error-message"></div>
                     </div>
+
                     <button type="submit" class="btn btn-success btn-block" id="btn-place-order" data-qa="btn-place-order">Confirmar y Pagar</button>
                 </form>
             </div>
