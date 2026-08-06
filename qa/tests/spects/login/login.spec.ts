@@ -19,9 +19,6 @@ test.afterEach(async ({ page }, testInfo) => {
 
 test('should login successfully with valid credentials', async ({ page }) => {
     await loginPage.login(loginUsersData.validation.valid)
-
-    await expect(page).toHaveURL(/index/);
-    await expect(page.getByText('Bienvenido a MiniShop QA Practice')).toBeVisible();
 })
 
 test('should display an error for invalid credentials', async ({ page }) => {

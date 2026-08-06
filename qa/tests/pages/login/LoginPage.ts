@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 import { loginUser } from "tests/types/user";
 
 export class LoginPage {
